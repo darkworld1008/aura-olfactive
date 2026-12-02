@@ -320,10 +320,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .stat b{display:block;font:300 clamp(36px,3.6vw,54px)/1 var(--serif);letter-spacing:-.03em}
 .stat b i{font-style:normal;font-size:.5em;color:var(--gold);margin-left:2px}
 .stat span{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:var(--ink-3)}
-.crop{position:relative;width:100%;max-width:620px;aspect-ratio:600/660;margin:0 auto}
-.crop-img{position:absolute;inset:0;background:url("act-plate.webp") 0 0/100% 100% no-repeat;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.crop{position:relative;width:100%;max-width:620px;max-width:min(620px,calc(86svh*.848));aspect-ratio:940/1108;margin:0 auto}
+.crop img{display:block;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.crop-img{position:absolute;inset:0;width:100%;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .hot{position:absolute;transform:translate(-50%,-50%);z-index:2}
 .hot-dot{position:relative;display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.4),0 0 0 1px rgba(128,85,30,.55),0 6px 14px rgba(60,40,10,.35);transition:transform .5s var(--spring)}
 .hot-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(184,135,63,.7);animation:ring 2.6s var(--ease) infinite}
@@ -336,9 +337,24 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .hot:hover .hot-tip,.hot:focus-visible .hot-tip,.hot[aria-expanded="true"] .hot-tip{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .6s var(--spring),visibility 0s}
 .hot-tip b{display:block;color:var(--ink);font-weight:500;margin-bottom:2px}
 /* actuator: the head is its own sprite, so it can press down into the collar */
-.act{position:absolute;left:43%;top:28.18%;width:11%;height:6.364%;z-index:1;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 92.6%,0 97.9%)}
+.act{position:absolute;left:44.574%;top:35.921%;width:10.851%;height:2.978%;z-index:1;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 84.85%,98.53% 84.85%,91.67% 89.53%,84.8% 91.21%,77.94% 92.31%,71.08% 93.06%,64.22% 93.56%,57.35% 93.85%,50.49% 93.94%,43.63% 93.85%,36.76% 93.56%,29.9% 93.06%,23.04% 92.31%,16.18% 91.21%,9.31% 89.53%,2.45% 84.85%,0 84.85%)}
 .act img{display:block;width:100%;height:100%;transform:translate3d(0,0,0);transition:transform .7s var(--spring);will-change:transform;user-select:none;-webkit-user-drag:none}
-.crop.pressed .act img{transform:translate3d(0,15%,0);transition:transform .1s cubic-bezier(.4,0,.6,1)}
+.crop.pressed .act img{transform:translate3d(0,24.24%,0);transition:transform .1s cubic-bezier(.4,0,.6,1)}
+/* the brass cap is its own sprite: it lifts away to reveal the actuator, and drops back on */
+.capw{position:absolute;left:35.957%;top:16.426%;width:28.298%;height:23.195%;z-index:3;transition:translate .8s cubic-bezier(.55,0,.25,1),rotate .8s cubic-bezier(.55,0,.25,1)}
+.crop.open .capw{translate:0 -58.37%;rotate:-4deg;transition-duration:1s;transition-timing-function:var(--spring)}
+.capin{position:absolute;inset:0}
+.crop.open .capin{animation:capfloat 6.5s ease-in-out 1s infinite}
+@keyframes capfloat{50%{translate:0 -7px;rotate:.9deg}}
+.cap{position:absolute;inset:0;width:100%;height:100%}
+.hot[data-cap]{inset:0;transform:none;border-radius:14px}
+.hot[data-cap] .hot-dot{position:absolute;left:50%;top:46%;translate:-50% -50%}
+.hot[data-cap] .hot-lab{left:calc(50% + 26px);top:46%}
+.hot[data-cap] .hot-tip{left:calc(50% + 26px);top:calc(46% + 22px)}
+.crop.open .hot[data-cap]:not(:focus-visible) .hot-tip{opacity:0;visibility:hidden}
+@media (hover:none){.hot[data-cap]:not(:focus-visible) .hot-tip{opacity:0;visibility:hidden}}
+.hot[data-act]{transition:opacity .5s ease .45s}
+.crop:not(.open) .hot[data-act]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
 .hot[data-act]::before{content:"";position:absolute;left:-38px;right:-38px;top:-34px;bottom:-28px;border-radius:26px}
 .crop.pressed .hot[data-act] .hot-dot{transform:scale(.7)}
 .crop.pressed .hot[data-act] .hot-lab,.crop.pressed .hot[data-act] .hot-tip{opacity:0;transition:opacity .15s}
@@ -684,12 +700,15 @@ html.compact .nav-wrap{top:max(10px,env(safe-area-inset-top,0px))}
         </div>
       </div>
       <figure class="crop rv" id="anatomy" style="--d:.12s" aria-label="Anatomy of the Aura No. 1 flacon">
-        <div class="crop-img" role="img" aria-label="Aura No. 1 flacon with its cap lifted"></div>
-        <span class="act" aria-hidden="true"><img src="act-head.webp" alt="" width="66" height="42" draggable="false"></span>
-        <button class="hot" type="button" style="left:32.5%;top:17.4%" aria-expanded="false"><span class="hot-dot"></span><span class="hot-lab lg">Brass cap</span><span class="hot-tip glass"><b>Cold-machined brass</b>Knurled by hand and weighted to lift away with a single turn.</span></button>
-        <button class="hot" type="button" data-act data-cursor-label="Press" style="left:48.7%;top:31.5%" aria-label="Press the actuator to release a mist"><span class="hot-dot"></span><span class="hot-lab lg">Press the actuator</span><span class="hot-tip glass"><b>Micrometric spring</b>0.42 mm of travel at 3.4 N, then a silent release.</span></button>
-        <button class="hot" type="button" style="left:30.8%;top:68.2%" aria-expanded="false" data-side="l"><span class="hot-dot"></span><span class="hot-lab lg">Fluted crystal</span><span class="hot-tip glass"><b>Optical-grade glass</b>Heavy handblown, 100 ml, cut with vertical flutes.</span></button>
-        <button class="hot" type="button" style="left:60%;top:60.6%" aria-expanded="false"><span class="hot-dot"></span><span class="hot-lab lg">Extrait</span><span class="hot-tip glass"><b>Golden amber</b>32% extrait, cold macerated and cellar-aged for 180 days.</span></button>
+        <img class="crop-img" src="anat-body.webp" alt="The Aura No. 1 flacon: fluted crystal, amber extrait and a gold collar" width="940" height="1108" loading="lazy" decoding="async" draggable="false">
+        <span class="act" aria-hidden="true"><img src="anat-head.webp" alt="" width="102" height="33" loading="lazy" decoding="async" draggable="false"></span>
+        <div class="capw"><div class="capin">
+          <img class="cap" src="anat-cap.webp" alt="" width="266" height="257" loading="lazy" decoding="async" draggable="false">
+          <button class="hot" type="button" data-cap data-cursor-label="Lift" aria-pressed="false" aria-label="Lift the brass cap away"><span class="hot-dot"></span><span class="hot-lab lg">Lift the cap</span><span class="hot-tip glass"><b>Cold-machined brass</b>Knurled by hand and weighted to lift away with a single turn.</span></button>
+        </div></div>
+        <button class="hot" type="button" data-act data-cursor-label="Press" style="left:50.053%;top:37.41%" aria-label="Press the actuator to release a mist" aria-hidden="true" tabindex="-1"><span class="hot-dot"></span><span class="hot-lab lg">Press the actuator</span><span class="hot-tip glass"><b>Micrometric spring</b>0.42 mm of travel at 3.4 N, then a silent release.</span></button>
+        <button class="hot" type="button" style="left:30.4%;top:72%" aria-expanded="false" data-side="l"><span class="hot-dot"></span><span class="hot-lab lg">Fluted crystal</span><span class="hot-tip glass"><b>Optical-grade glass</b>Heavy handblown, 100 ml, cut with vertical flutes.</span></button>
+        <button class="hot" type="button" style="left:67.5%;top:57%" aria-expanded="false"><span class="hot-dot"></span><span class="hot-lab lg">Extrait</span><span class="hot-tip glass"><b>Golden amber</b>32% extrait, cold macerated and cellar-aged for 180 days.</span></button>
       </figure>
     </div>
   </section>
@@ -1239,7 +1258,7 @@ if ('IntersectionObserver' in window) {
 } else { $$('.rv').forEach(el => el.classList.add('in')); $$('[data-count]').forEach(el => { el.firstChild.nodeValue = (+el.dataset.count).toLocaleString('en-US'); }); }
 
 /* hotspots (touch / keyboard toggle) */
-$$('.hot:not([data-act])').forEach(h => h.addEventListener('click', e => {
+$$('.hot:not([data-act]):not([data-cap])').forEach(h => h.addEventListener('click', e => {
   e.stopPropagation(); const open = h.getAttribute('aria-expanded') === 'true';
   $$('.hot').forEach(x => x.setAttribute('aria-expanded', 'false')); h.setAttribute('aria-expanded', String(!open));
 }));
@@ -1433,14 +1452,14 @@ $('#sound').addEventListener('click', e => {
   $('#sound').setAttribute('aria-pressed', String(soundOn)); if (soundOn) { actx.resume && actx.resume(); hiss(.8); }
 });
 /* ───────── actuator: the head presses down, then the mist breaks ───────── */
-const anat = $('#anatomy'), actEl = $('.act'), actBtn = $('[data-act]');
-let actBusy = false, actHeld = false, actI = 0;
+const anat = $('#anatomy'), actEl = $('.act'), actBtn = $('[data-act]'), capBtn = $('[data-cap]');
+let actBusy = false, actHeld = false, actI = 0, capOpen = false;
 function nozzle() { /* the spray hole on the right of the head, following the head as it travels */
-  const r = actEl.getBoundingClientRect(), dn = anat.classList.contains('pressed') ? .15 : 0;
-  return { x: r.left + r.width * .875, y: r.top + r.height * (.476 + dn), k: r.width / 66 };
+  const r = actEl.getBoundingClientRect(), dn = anat.classList.contains('pressed') ? 0.2424 : 0;
+  return { x: r.left + r.width * 0.7931, y: r.top + r.height * (0.5803 + dn), k: r.width / 66 };
 }
 function actuate() {
-  if (actBusy) return; actBusy = true;
+  if (actBusy || !capOpen) return; actBusy = true;
   anat.classList.add('pressed'); const t0 = performance.now();
   setTimeout(() => { /* bottom of travel: the spray starts */
     hiss(1);
@@ -1458,6 +1477,30 @@ actBtn.addEventListener('pointerdown', e => { if (e.button) return; actHeld = tr
 ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { actHeld = false; }));
 actBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); actuate(); } });
 actBtn.addEventListener('click', e => e.stopPropagation());
+
+/* the brass cap: lift it away to reach the actuator, drop it back to close the flacon */
+function clink(p) { /* a small brass tick */
+  if (!soundOn || !actx) return; if (actx.state === 'suspended') actx.resume();
+  const t = actx.currentTime;
+  [[2650, .07], [4130, .045], [6010, .025]].forEach(([f, a]) => {
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * p, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + .22);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .25);
+  });
+}
+function setCap(open) {
+  if (capOpen === open) return; capOpen = open;
+  anat.classList.toggle('open', open);
+  capBtn.setAttribute('aria-pressed', String(open));
+  capBtn.setAttribute('aria-label', open ? 'Put the brass cap back on' : 'Lift the brass cap away');
+  capBtn.dataset.cursorLabel = open ? 'Replace' : 'Lift';
+  capBtn.querySelector('.hot-lab').textContent = open ? 'Replace the cap' : 'Lift the cap';
+  actBtn.tabIndex = open ? 0 : -1; actBtn.setAttribute('aria-hidden', String(!open));
+  clink(open ? 1 : .8);
+  if (useCursor) { curLabel.textContent = capBtn.dataset.cursorLabel; /* the cap moves out from under a resting pointer, so re-read what is under it */
+    [120, 700, 1150].forEach(ms => setTimeout(() => hoverUpdate(document.elementFromPoint(ptr.x, ptr.y)), ms)); }
+}
+capBtn.addEventListener('click', e => { e.stopPropagation(); setCap(!capOpen); });
 
 /* cursor lens: dot + glass ring that follows with a little lag */
 document.addEventListener('pointerdown', e => { ptr.type = e.pointerType; if (e.pointerType !== 'touch') { ptr.down = true; cursor.classList.add('down'); } });
